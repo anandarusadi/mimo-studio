@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiMo Studio — AI Workspace by Xiaomi MiMo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#f5f6fa;--card:#fff;--border:#e8eaf0;--text:#1a1d26;--muted:#6b7280;
+--accent:#ff6a00;--accent2:#ff8c38;--grad:linear-gradient(135deg,#ff6a00,#ff8c38);
+--green:#22c55e;--red:#ef4444;--blue:#3b82f6;
+--code-bg:#1e1e2e;--code-fg:#cdd6f4;
+--radius:14px;--shadow:0 2px 12px rgba(0,0,0,.06);
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+a{color:var(--accent);text-decoration:none}
+
+/* Layout */
+.app{display:flex;height:100vh}
+.side{width:260px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px;gap:6px;overflow-y:auto}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* Logo */
+.logo{display:flex;align-items:center;gap:10px;padding:8px 4px 16px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.logo-icon{width:38px;height:38px;background:var(--grad);border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px}
+.logo-text{font-size:18px;font-weight:700}.logo-text span{color:var(--accent)}
+
+/* Nav */
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);padding:12px 4px 4px;font-weight:600}
+.nav{padding:9px 12px;border-radius:10px;cursor:pointer;font-size:13.5px;display:flex;align-items:center;gap:9px;color:var(--muted);transition:.15s}
+.nav:hover{background:#f3f4f6;color:var(--text)}.nav.on{background:linear-gradient(135deg,#ff6a0012,#ff8c3812);color:var(--accent);font-weight:600}
+.nav-icon{font-size:16px;width:22px;text-align:center}
+
+/* Status card */
+.status-card{margin-top:auto;padding:12px;background:var(--bg);border-radius:12px;font-size:12px;color:var(--muted)}
+.status-card strong{color:var(--text)}
+
+/* Chat */
+.chat{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:10px;max-width:780px;animation:fadeUp .25s ease}
+.msg.user{margin-left:auto;flex-direction:row-reverse}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.avatar{width:32px;height:32px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.msg.ai .avatar{background:var(--grad);color:#fff}.msg.user .avatar{background:#e5e7eb}
+.bubble{padding:12px 16px;border-radius:14px;font-size:13.5px;line-height:1.65;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.msg.ai .bubble{background:var(--card);border:1px solid var(--border);border-radius:4px 14px 14px 14px}
+.msg.user .bubble{background:var(--grad);color:#fff;border-radius:14px 4px 14px 14px}
+.bubble pre{background:var(--code-bg);color:var(--code-fg);padding:12px 14px;border-radius:9px;margin:8px 0;overflow-x:auto;font-size:12.5px;font-family:'JetBrains Mono',monospace;line-height:1.5}
+.bubble code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12.5px;font-family:'JetBrains Mono',monospace}
+.bubble pre code{background:none;padding:0}
+.bubble h1,.bubble h2,.bubble h3{margin:10px 0 4px;font-size:15px}
+.bubble ul,.bubble ol{padding-left:18px;margin:4px 0}
+.bubble strong{color:var(--accent)}.msg.user .bubble strong{color:#fff}
+.bubble table{border-collapse:collapse;margin:8px 0;font-size:12.5px;width:100%}
+.bubble th,.bubble td{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.bubble th{background:#f9fafb;font-weight:600}
+
+.typing{display:flex;gap:4px;padding:6px 0}.typing span{width:7px;height:7px;background:var(--accent);border-radius:50%;animation:bounce 1.4s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}}
+
+/* Welcome */
+.welcome{text-align:center;padding:48px 20px}
+.welcome h1{font-size:30px;font-weight:800;margin-bottom:6px}
+.welcome h1 span{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.welcome p{color:var(--muted);font-size:14px;max-width:460px;margin:0 auto 28px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:520px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:.2s;text-align:left}
+.card:hover{border-color:var(--accent);box-shadow:var(--shadow);transform:translateY(-2px)}
+.card-icon{font-size:22px;margin-bottom:6px}.card-title{font-weight:600;font-size:13px;margin-bottom:2px}.card-desc{font-size:11.5px;color:var(--muted)}
+
+/* Input */
+.input-bar{padding:14px 28px 18px;background:var(--card);border-top:1px solid var(--border)}
+.input-row{display:flex;gap:8px;align-items:flex-end;max-width:780px;margin:0 auto}
+textarea.input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 14px;font-size:13.5px;resize:none;outline:none;font-family:inherit;max-height:110px;min-height:42px;line-height:1.5;transition:.2s}
+textarea.input:focus{border-color:var(--accent)}
+.send{width:42px;height:42px;background:var(--grad);border:none;border-radius:11px;color:#fff;font-size:17px;cursor:pointer;transition:.2s;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.send:hover{transform:scale(1.05);box-shadow:0 4px 14px rgba(255,106,0,.3)}
+.send:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* Settings */
+.settings{display:none;padding:24px 28px;overflow-y:auto}
+.settings.on{display:block}
+.s-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px;max-width:560px}
+.s-card h3{font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.fg{margin-bottom:14px}.fg label{display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--muted)}
+.fg input,.fg select{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:9px;font-size:13px;outline:none;background:var(--bg);font-family:inherit}
+.fg input:focus,.fg select:focus{border-color:var(--accent)}
+.btn{padding:9px 18px;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-p{background:var(--grad);color:#fff}.btn-p:hover{box-shadow:0 4px 14px rgba(255,106,0,.3)}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stat-box{padding:10px;background:var(--bg);border-radius:10px}
+.stat-num{font-size:22px;font-weight:700;color:var(--accent)}.stat-label{font-size:11px;color:var(--muted)}
+
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+@media(max-width:768px){.side{display:none}.chat{padding:16px}.input-bar{padding:12px 16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side">
+  <div class="logo"><div class="logo-icon">M</div><div class="logo-text">MiMo <span>Studio</span></div></div>
+  <div class="nav-label">AI Tools</div>
+  <div class="nav on" onclick="switchTab('chat')"><span class="nav-icon">💬</span>AI Chat</div>
+  <div class="nav" onclick="switchTab('code')"><span class="nav-icon">⚡</span>Code Generator</div>
+  <div class="nav" onclick="switchTab('data')"><span class="nav-icon">📊</span>Data Analyzer</div>
+  <div class="nav" onclick="switchTab('write')"><span class="nav-icon">✍️</span>Writing</div>
+  <div class="nav" onclick="switchTab('translate')"><span class="nav-icon">🌐</span>Translator</div>
+  <div class="nav" onclick="switchTab('review')"><span class="nav-icon">🔍</span>Code Review</div>
+  <div class="nav-label">System</div>
+  <div class="nav" onclick="switchTab('settings')"><span class="nav-icon">⚙️</span>Settings</div>
+  <div class="status-card">
+    <strong>MiMo V2.5 Pro</strong><br>
+    Tokens: <span id="tokCnt">0</span> · Msgs: <span id="msgCnt">0</span>
+  </div>
+</nav>
+<div class="main">
+  <!-- Chat -->
+  <div id="t-chat" class="tab">
+    <div class="chat" id="chatBox">
+      <div class="welcome">
+        <h1>Welcome to <span>MiMo Studio</span></h1>
+        <p>AI-powered workspace built on Xiaomi MiMo V2.5. Chat, code, analyze, write — all in one place.</p>
+        <div class="cards">
+          <div class="card" onclick="quick('Write a Python script to monitor server health and send alerts via Telegram')"><div class="card-icon">🐍</div><div class="card-title">Server Monitor</div><div class="card-desc">Python health check + alerts</div></div>
+          <div class="card" onclick="quick('Explain how attention mechanism works in transformers with a visual diagram')"><div class="card-icon">🧠</div><div class="card-title">Explain AI</div><div class="card-desc">Transformer attention deep dive</div></div>
+          <div class="card" onclick="quick('Build a REST API with Express.js for a todo app with JWT auth')"><div class="card-icon">🚀</div><div class="card-title">API Builder</div><div class="card-desc">Express + JWT CRUD API</div></div>
+          <div class="card" onclick="quick('Analyze this data and find trends: Q1:120 Q2:185 Q3:210 Q4:340 Q5:290 Q6:410')"><div class="card-icon">📈</div><div class="card-title">Data Analysis</div><div class="card-desc">Find trends in quarterly data</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="input-bar"><div class="input-row"><textarea class="input" id="chatIn" placeholder="Ask MiMo anything..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea><button class="send" onclick="sendChat()">➤</button></div></div>
+  </div>
+  <!-- Code -->
+  <div id="t-code" class="tab" style="display:none">
+    <div class="chat" id="codeBox"></div>
+    <div class="input-bar"><div class="input-row"><textarea class="input" id="codeIn" placeholder="Describe the code you need..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendCode()}"></textarea><button class="send" onclick="sendCode()">⚡</button></div></div>
+  </div>
+  <!-- Data -->
+  <div id="t-data" class="tab" style="display:none">
+    <div class="chat" id="dataBox"></div>
+    <div class="input-bar"><div class="input-row"><textarea class="input" id="dataIn" placeholder="Paste data or describe analysis needed..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendData()}"></textarea><button class="send" onclick="sendData()">📊</button></div></div>
+  </div>
+  <!-- Write -->
+  <div id="t-write" class="tab" style="display:none">
+    <div class="chat" id="writeBox"></div>
+    <div class="input-bar"><div class="input-row"><textarea class="input" id="writeIn" placeholder="What do you want to write?" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendWrite()}"></textarea><button class="send" onclick="sendWrite()">✍️</button></div></div>
+  </div>
+  <!-- Translate -->
+  <div id="t-translate" class="tab" style="display:none">
+    <div class="chat" id="transBox"></div>
+    <div class="input-bar"><div class="input-row"><textarea class="input" id="transIn" placeholder="Paste text to translate..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendTrans()}"></textarea><button class="send" onclick="sendTrans()">🌐</button></div></div>
+  </div>
+  <!-- Review -->
+  <div id="t-review" class="tab" style="display:none">
+    <div class="chat" id="reviewBox"></div>
+    <div class="input-bar"><div class="input-row"><textarea class="input" id="reviewIn" placeholder="Paste code to review..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendReview()}"></textarea><button class="send" onclick="sendReview()">🔍</button></div></div>
+  </div>
+  <!-- Settings -->
+  <div id="t-settings" class="settings">
+    <div class="s-card">
+      <h3>🔑 API Configuration</h3>
+      <div class="fg"><label>MiMo API Key</label><input type="password" id="sKey" placeholder="sk-..."></div>
+      <div class="fg"><label>Base URL</label><input type="text" id="sUrl" value="https://api.xiaomimimo.com/v1"></div>
+      <div class="fg"><label>Model</label>
+        <select id="sModel"><option value="mimo-v2.5-pro">MiMo V2.5 Pro</option><option value="mimo-v2.5-flash">MiMo V2.5 Flash</option></select>
+      </div>
+      <div class="fg"><label>Temperature</label><input type="number" id="sTemp" value="0.7" min="0" max="1" step="0.1"></div>
+      <div class="fg"><label>Max Tokens</label><input type="number" id="sMaxTok" value="4096" min="256" max="32768"></div>
+      <button class="btn btn-p" onclick="saveCfg()">Save Settings</button>
+    </div>
+    <div class="s-card">
+      <h3>📊 Usage</h3>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="sMsg">0</div><div class="stat-label">Messages</div></div>
+        <div class="stat-box"><div class="stat-num" id="sTok">0</div><div class="stat-label">Tokens</div></div>
+        <div class="stat-box"><div class="stat-num" id="sAvg">0s</div><div class="stat-label">Avg Time</div></div>
+      </div>
+    </div>
+    <div class="s-card">
+      <h3>ℹ️ About</h3>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6">
+        MiMo Studio is an AI-powered workspace built on <strong>Xiaomi MiMo V2.5</strong> — a multimodal reasoning model supporting text, code, analysis, and creative tasks.<br><br>
+        Built with vanilla JavaScript, CSS custom properties, and the MiMo Open Platform API (OpenAI-compatible).<br><br>
+        <a href="https://github.com/anandarusadi/mimo-studio" target="_blank">GitHub</a> ·
+        <a href="https://platform.xiaomimimo.com" target="_blank">MiMo Platform</a>
+      </p>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+// Config
+let cfg={key:'',url:'https://api.xiaomimimo.com/v1',model:'mimo-v2.5-pro',temp:.7,maxTok:4096};
+try{const s=localStorage.getItem('mimo_cfg');if(s)cfg={...cfg,...JSON.parse(s)}}catch{}
+let stats={msgs:0,tokens:0,totalTime:0};
+const msgs={chat:[],code:[],data:[],write:[],trans:[],review:[]};
+
+// Init form
+document.getElementById('sKey').value=cfg.key;
+document.getElementById('sUrl').value=cfg.url;
+document.getElementById('sModel').value=cfg.model;
+document.getElementById('sTemp').value=cfg.temp;
+document.getElementById('sMaxTok').value=cfg.maxTok;
+
+function saveCfg(){
+  cfg.key=document.getElementById('sKey').value;
+  cfg.url=document.getElementById('sUrl').value;
+  cfg.model=document.getElementById('sModel').value;
+  cfg.temp=+document.getElementById('sTemp').value;
+  cfg.maxTok=+document.getElementById('sMaxTok').value;
+  localStorage.setItem('mimo_cfg',JSON.stringify(cfg));
+  toast('Settings saved!','ok');
+}
+
+function toast(msg,type='info'){
+  const d=document.createElement('div');
+  d.style.cssText=`position:fixed;top:76px;right:16px;padding:10px 18px;background:${type==='ok'?'#22c55e':type==='err'?'#ef4444':'#3b82f6'};color:#fff;border-radius:10px;font-size:13px;z-index:999;animation:fadeUp .3s;box-shadow:0 4px 20px rgba(0,0,0,.15)`;
+  d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2500);
+}
+
+// Tab switching
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(e=>e.style.display='none');
+  document.querySelectorAll('.settings').forEach(e=>e.classList.remove('on'));
+  document.querySelectorAll('.nav').forEach(e=>e.classList.remove('on'));
+  const el=document.getElementById('t-'+t);
+  if(el){if(el.classList.contains('settings')){el.classList.add('on')}else{el.style.display='flex'}}
+  event?.target?.closest('.nav')?.classList.add('on');
+}
+
+// Markdown
+function md(t){
+  return t
+    .replace(/```(\w*)\n([\s\S]*?)```/g,'<pre><code>$2</code></pre>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^- (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/s,'<ul>$1</ul>')
+    .replace(/\n/g,'<br>');
+}
+
+// Messages
+function addMsg(box,role,txt){
+  const area=document.getElementById(box);
+  const w=area.querySelector('.welcome');if(w)w.remove();
+  const d=document.createElement('div');d.className=`msg ${role}`;
+  d.innerHTML=`<div class="avatar">${role==='ai'?'M':'👤'}</div><div class="bubble">${role==='ai'?md(txt):txt}</div>`;
+  area.appendChild(d);area.scrollTop=area.scrollHeight;
+}
+
+function showTyping(box){
+  const area=document.getElementById(box);
+  const d=document.createElement('div');d.className='msg ai';d.id='typing';
+  d.innerHTML='<div class="avatar">M</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
+  area.appendChild(d);area.scrollTop=area.scrollHeight;
+}
+function hideTyping(){const t=document.getElementById('typing');if(t)t.remove()}
+
+// API call
+async function callMiMo(messages,box){
+  if(!cfg.key){toast('Set API key in Settings!','err');switchTab('settings');return null}
+  const t0=Date.now();
+  document.querySelectorAll('.send').forEach(b=>b.disabled=true);
+  showTyping(box);
+  try{
+    const r=await fetch(cfg.url+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:cfg.model,messages,temperature:cfg.temp,max_tokens:cfg.maxTok})});
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error?.message||'API Error '+r.status)}
+    const d=await r.json();
+    const txt=d.choices[0].message.content;
+    const tok=d.usage?.total_tokens||0;
+    const elapsed=((Date.now()-t0)/1000).toFixed(1);
+    stats.msgs++;stats.tokens+=tok;stats.totalTime+= +elapsed;
+    document.getElementById('tokCnt').textContent=stats.tokens.toLocaleString();
+    document.getElementById('msgCnt').textContent=stats.msgs;
+    document.getElementById('sMsg').textContent=stats.msgs;
+    document.getElementById('sTok').textContent=stats.tokens.toLocaleString();
+    document.getElementById('sAvg').textContent=(stats.totalTime/stats.msgs).toFixed(1)+'s';
+    hideTyping();document.querySelectorAll('.send').forEach(b=>b.disabled=false);
+    return txt;
+  }catch(e){
+    hideTyping();document.querySelectorAll('.send').forEach(b=>b.disabled=false);
+    toast(e.message,'err');return null;
+  }
+}
+
+// Tool-specific sends
+const sysPrompts={
+  chat:'You are MiMo, a helpful AI assistant by Xiaomi. Provide clear, detailed responses with markdown formatting.',
+  code:'You are a code generation expert. Generate clean, well-commented code. Always use ```language blocks. Add brief explanations.',
+  data:'You are a data analysis expert. Analyze data thoroughly, find patterns, provide statistics. Use tables and bullet points.',
+  write:'You are a creative writing assistant. Help with stories, emails, articles, marketing copy. Be imaginative and professional.',
+  trans:'You are a professional translator. Detect the source language, translate to the most natural target language. Note the detected language.',
+  review:'You are a senior code reviewer. Review code for bugs, security issues, performance problems, and best practices. Be thorough and constructive.'
+};
+
+function makeSend(key,boxId,inId){
+  return async()=>{
+    const inp=document.getElementById(inId);const txt=inp.value.trim();if(!txt)return;
+    inp.value='';addMsg(boxId,'user',txt);
+    const r=await callMiMo([{role:'system',content:sysPrompts[key]},{role:'user',content:txt}],boxId);
+    if(r)addMsg(boxId,'ai',r);
+  };
+}
+
+const sendChat=makeSend('chat','chatBox','chatIn');
+const sendCode=makeSend('code','codeBox','codeIn');
+const sendData=makeSend('data','dataBox','dataIn');
+const sendWrite=makeSend('write','writeBox','writeIn');
+const sendTrans=makeSend('trans','transBox','transIn');
+const sendReview=makeSend('review','reviewBox','reviewIn');
+
+function quick(txt){document.getElementById('chatIn').value=txt;sendChat()}
+
+// Auto-resize
+document.querySelectorAll('textarea').forEach(el=>{
+  el.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px'});
+});
+</script>
+</body>
+</html>
